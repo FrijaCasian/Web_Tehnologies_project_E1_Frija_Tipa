@@ -1,0 +1,54 @@
+# Git Ignore File for BabyInfoWeb
+
+# Configuration files with sensitive data
+config/config.local.php
+.env
+.env.local
+
+# Uploaded media
+uploads/media/*
+!uploads/media/.gitkeep
+
+# Database files
+*.sql.bak
+*.db
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PHP
+*.php-tmp
+*.php~
+.php_cs.cache
+
+# Cache
+cache/
+temp/
+tmp/
+
+# Logs
+*.log
+logs/
+
+# Dependencies (if using Composer)
+vendor/
+composer.lock
+
+# Node modules (if using npm/webpack)
+node_modules/
+package-lock.json
+
+# Build outputs
+dist/
+build/

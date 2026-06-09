@@ -1,0 +1,239 @@
+/* styles.css */
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--page-background, linear-gradient(180deg, #ffe4f2 0%, #fff0f8 50%, #fff8fd 100%));
+    color: var(--page-color, #5b2d50);
+}
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at top, rgba(255, 255, 255, 0.92), transparent 45%);
+    pointer-events: none;
+    z-index: -1;
+}
+* {
+    box-sizing: border-box;
+}
+a {
+    color: #7e2f5d;
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+.container {
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    padding: 0 20px;
+}
+.page-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 40px;
+    border: 1px solid rgba(255, 190, 217, 0.7);
+    box-shadow: 0 25px 70px rgba(203, 96, 155, 0.14);
+    padding: 30px;
+}
+header {
+    text-align: center;
+    padding: 30px 20px;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid rgba(255, 182, 220, 0.7);
+    box-shadow: 0 18px 40px rgba(190, 101, 145, 0.12);
+    margin-bottom: 20px;
+}
+header h1 {
+    margin: 0;
+    font-size: 2.8rem;
+    color: #8b3774;
+}
+header p {
+    margin: 10px auto 0;
+    max-width: 720px;
+    color: #9d4f7b;
+    line-height: 1.6;
+}
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 20px 30px;
+    padding: 16px;
+    background: rgba(255, 196, 224, 0.9);
+    border-radius: 30px;
+    box-shadow: 0 14px 35px rgba(190, 101, 145, 0.12);
+}
+nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #6f2b50;
+    border: 1px solid rgba(255, 233, 241, 0.9);
+    font-weight: 700;
+    transition: transform 0.2s, background 0.2s;
+}
+nav a:hover {
+    transform: translateY(-2px);
+    background: #ffe6f1;
+}
+.cards,
+.stats {
+    display: grid;
+    gap: 24px;
+}
+.cards {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.card {
+    background: linear-gradient(180deg, #fff6fb 0%, #ffeaf2 100%);
+    padding: 26px;
+    border-radius: 28px;
+    color: #5d2e53;
+    border: 1px solid rgba(255, 193, 221, 0.7);
+    box-shadow: 0 14px 35px rgba(205, 119, 162, 0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(211, 124, 168, 0.18);
+}
+.form-group {
+    margin-bottom: 18px;
+}
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #7f3e6c;
+}
+input[type="text"],
+input[type="date"],
+input[type="email"],
+input[type="time"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #f0c5db;
+    border-radius: 14px;
+    background: #fff8fb;
+    color: #5d2e53;
+    box-sizing: border-box;
+}
+textarea {
+    resize: vertical;
+}
+button,
+input[type="submit"],
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff80b7 0%, #ff5fa7 100%);
+    color: #fff;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+button:hover,
+input[type="submit"]:hover,
+.button-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 24px rgba(255, 110, 178, 0.28);
+}
+.alert {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-radius: 16px;
+    font-weight: 600;
+}
+.alert.error {
+    background: #ffe7e7;
+    color: #9d2121;
+    border: 1px solid #f4c2c2;
+}
+.alert.success {
+    background: #e7f7e8;
+    color: #1f7d3c;
+    border: 1px solid #b9dfc5;
+}
+.table-wrapper {
+    overflow-x: auto;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+th,
+td {
+    padding: 14px 12px;
+    border: 1px solid #f1d7e4;
+    text-align: left;
+}
+th {
+    background: #fff2f7;
+    font-weight: 700;
+    color: #7e2f5d;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+@media (max-width: 720px) {
+    nav {
+        padding: 14px 12px;
+    }
+    header h1 {
+        font-size: 2.4rem;
+    }
+    .cards,
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+body.dashboard {
+    min-height: 100vh;
+    background: linear-gradient(180deg, rgba(255, 221, 236, 0.96), rgba(255, 246, 253, 0.96)),
+        url('images/butterflies-are-flying-around-field-flowers_1013369-51327.jpg') center/cover no-repeat;
+    color: #5b2d50;
+}
+body.dashboard::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 246, 253, 0.55);
+    pointer-events: none;
+    z-index: -1;
+}
+header .subtitle {
+    color: #a64f87;
+    font-size: 1rem;
+    margin-top: 8px;
+}
+.sparkle {
+    display: inline-block;
+    margin-left: 6px;
+}
+.page-intro {
+    max-width: 880px;
+    margin: 20px auto 0;
+    line-height: 1.7;
+    color: #7b3b6d;
+}

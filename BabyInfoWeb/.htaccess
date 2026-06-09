@@ -1,0 +1,45 @@
+# .htaccess - Apache Configuration
+# Enable URL rewriting and security settings
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Set base directory
+    RewriteBase /BabyInfoWeb/
+    
+    # Prevent access to sensitive files
+    RewriteRule ^(config|classes|includes|db)/ - [F,L]
+    RewriteRule ^\.git|\.env|composer.lock$ - [F,L]
+    
+    # Route API requests
+    RewriteRule ^api/([a-z]+)/?$ api/$1.php [QSA,L]
+    RewriteRule ^api/([a-z]+)/([0-9]+)/?$ api/$1.php [QSA,L]
+    
+    # Route feeds
+    RewriteRule ^feeds/(rss|atom|json)/([0-9]+)/?$ includes/feeds.php?type=$1&child_id=$2 [QSA,L]
+    
+    # Prevent direct access to files in certain directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^uploads/media/.*$ - [F,L]
+</IfModule>
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Disable directory listing
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# PHP Settings
+<IfModule mod_php.c>
+    php_value upload_max_filesize 50M
+    php_value post_max_size 50M
+    php_value memory_limit 256M
+</IfModule>

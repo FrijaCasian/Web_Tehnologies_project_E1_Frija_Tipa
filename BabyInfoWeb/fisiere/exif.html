@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Analiză EXIF</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <div class="container" style="max-width: 450px;">
+        <h3>🔍 Extragere Automată Date EXIF</h3>
+        <form action="exif.php" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Furnizați o imagine (JPG sau JPEG):</label>
+                <input type="file" name="img" accept="image/jpeg" required>
+            </div>
+            <input type="submit" value="Preia meta-date ca date CSV">
+        </form>
+        <br><a href="../homepage.php">« Înapoi în Dashboard</a>
+    </div>
+</body>
+</html>
