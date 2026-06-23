@@ -13,6 +13,7 @@ $db = $api['db'];
 $method = $api['method'];
 $resource_id = $api['resource_id'];
 
+require_once __DIR__ . '/../classes/models/User.php';
 require_once __DIR__ . '/../classes/models/Child.php';
 require_once __DIR__ . '/../classes/services/AuthService.php';
 
@@ -29,7 +30,7 @@ if ($method === 'GET') {
     if ($resource_id) {
         // Get specific child
         $child_data = $child->getById($resource_id);
-        if (!$child_data || $child_data['family_id'] !== $user_id) {
+        if (!$child_data || (int)$child_data['family_id'] !== (int)$user_id) {
             APIResponse::notFound('Child not found');
         }
         APIResponse::success($child_data);
@@ -66,12 +67,24 @@ if ($method === 'GET') {
     }
 
     $child_data = $child->getById($resource_id);
-    if (!$child_data || $child_data['family_id'] !== $user_id) {
+    if (!$child_data || (int)$child_data['family_id'] !== (int)$user_id) {
         APIResponse::notFound('Child not found');
     }
 
-    $data = json_decode(file_get_contents('php://input'), true);
-    if ($child->update($resource_id, $data)) {
+    $raw_data = json_decode(file_get_contents('php://input'), true);
+    if (!$raw_data) {
+        APIResponse::error('Invalid JSON payload', null, 400);
+    }
+
+    // MODIFICARE AUTOMATĂ: Whitelisting împotriva Mass Assignment
+    $allowed_fields = ['name', 'birth_date', 'gender', 'photo_path'];
+    $filtered_data = array_intersect_key($raw_data, array_flip($allowed_fields));
+
+    if (empty($filtered_data)) {
+        APIResponse::error('No valid fields to update', null, 400);
+    }
+
+    if ($child->update($resource_id, $filtered_data)) {
         APIResponse::success(['id' => $resource_id], 'Child updated successfully');
     } else {
         APIResponse::error('Failed to update child');
@@ -83,7 +96,7 @@ if ($method === 'GET') {
     }
 
     $child_data = $child->getById($resource_id);
-    if (!$child_data || $child_data['family_id'] !== $user_id) {
+    if (!$child_data || (int)$child_data['family_id'] !== (int)$user_id) {
         APIResponse::notFound('Child not found');
     }
 

@@ -13,6 +13,7 @@ $db = $api['db'];
 $method = $api['method'];
 $resource_id = $api['resource_id'];
 
+require_once __DIR__ . '/../classes/models/User.php';
 require_once __DIR__ . '/../classes/models/Timeline.php';
 require_once __DIR__ . '/../classes/models/Child.php';
 require_once __DIR__ . '/../classes/services/AuthService.php';
@@ -37,7 +38,7 @@ if ($method === 'GET') {
         
         // Verify ownership
         $child = $child_model->getById($event['child_id']);
-        if (!$child || $child['family_id'] !== $user_id) {
+        if (!$child || (int)$child['family_id'] !== (int)$user_id) {
             APIResponse::forbidden('Access denied');
         }
         
@@ -45,15 +46,22 @@ if ($method === 'GET') {
     } else {
         // Get events for child - child_id should be in query params
         $child_id = $_GET['child_id'] ?? null;
-        $limit = $_GET['limit'] ?? 50;
-        $offset = $_GET['offset'] ?? 0;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 50;
+        $offset = isset($_GET['offset']) ? (int)$_GET['offset'] : 0;
 
+        // MODIFICARE AUTOMATĂ: Dacă nu avem child_id, selectăm primul copil al familiei logate
         if (!$child_id) {
-            APIResponse::error('child_id parameter required', null, 400);
+            $my_children = $child_model->getByFamilyId($user_id);
+            if (!empty($my_children)) {
+                $child_id = $my_children[0]['id'];
+            } else {
+                APIResponse::success([]);
+                exit;
+            }
         }
 
         $child = $child_model->getById($child_id);
-        if (!$child || $child['family_id'] !== $user_id) {
+        if (!$child || (int)$child['family_id'] !== (int)$user_id) {
             APIResponse::forbidden('Access denied');
         }
 
@@ -70,7 +78,7 @@ if ($method === 'GET') {
 
     // Verify ownership
     $child = $child_model->getById($data['child_id']);
-    if (!$child || $child['family_id'] !== $user_id) {
+    if (!$child || (int)$child['family_id'] !== (int)$user_id) {
         APIResponse::forbidden('Access denied');
     }
 
@@ -100,12 +108,24 @@ if ($method === 'GET') {
     }
 
     $child = $child_model->getById($event['child_id']);
-    if (!$child || $child['family_id'] !== $user_id) {
+    if (!$child || (int)$child['family_id'] !== (int)$user_id) {
         APIResponse::forbidden('Access denied');
     }
 
-    $data = json_decode(file_get_contents('php://input'), true);
-    if ($timeline->update($resource_id, $data)) {
+    $raw_data = json_decode(file_get_contents('php://input'), true);
+    if (!$raw_data) {
+        APIResponse::error('Invalid JSON payload', null, 400);
+    }
+
+    // MODIFICARE AUTOMATĂ: Whitelisting împotriva mutării ilegale a child_id sau id
+    $allowed_fields = ['title', 'event_type', 'description', 'media_path', 'event_date'];
+    $filtered_data = array_intersect_key($raw_data, array_flip($allowed_fields));
+
+    if (empty($filtered_data)) {
+        APIResponse::error('No valid fields to update', null, 400);
+    }
+
+    if ($timeline->update($resource_id, $filtered_data)) {
         APIResponse::success(['id' => $resource_id], 'Event updated successfully');
     } else {
         APIResponse::error('Failed to update event');
@@ -122,7 +142,7 @@ if ($method === 'GET') {
     }
 
     $child = $child_model->getById($event['child_id']);
-    if (!$child || $child['family_id'] !== $user_id) {
+    if (!$child || (int)$child['family_id'] !== (int)$user_id) {
         APIResponse::forbidden('Access denied');
     }
 
