@@ -1,97 +1,85 @@
 /**
- * BabyInfoWeb - Core Application Logic
+ * Funcții Universale pentru Opțiunile de pe Site (Modifică / Șterge)
  */
 
-// --- 1. LOGICA ȘTERGERE ---
-function stergeResursa(tipResursa, id) {
-    if (!confirm("Ești sigur că vrei să ștergi această înregistrare?")) {
-        return;
-    }
-    fetch(`api/${tipResursa}.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=delete&id=${id}`
-    })
-    .then(() => window.location.reload())
-    .catch(() => window.location.reload());
-}
-
-// --- 2. LOGICA MODIFICARE ---
-function deschideEditare(id, dateCopilIncodate) {
-    try {
-        const copil = JSON.parse(decodeURIComponent(dateCopilIncodate));
-        document.getElementById('edit-resource-id').value = id;
-        document.getElementById('edit-field-name').value = copil.name || '';
-        if (copil.birth_date) {
-            document.getElementById('edit-field-date').value = copil.birth_date.split(' ')[0];
-        }
-        document.getElementById('modal-editare').style.display = 'flex';
-    } catch (e) {
-        console.error(e);
-    }
+// 1. Deschide fereastra de modificare și completează câmpurile cu datele vechi
+function deschideEditare(id, jsonString) {
+    const dateCurente = JSON.parse(decodeURIComponent(jsonString));
+    
+    document.getElementById('edit-resource-id').value = id;
+    
+    // Identificăm automat ce fel de câmpuri avem în rândul selectat
+    document.getElementById('edit-field-name').value = dateCurente.name || dateCurente.title || '';
+    document.getElementById('edit-field-date').value = dateCurente.birth_date || dateCurente.scheduled_date || dateCurente.event_date || '';
+    
+    // Afișăm fereastra pe ecran
+    document.getElementById('modal-editare').style.display = 'flex';
 }
 
 function inchideEditare() {
     document.getElementById('modal-editare').style.display = 'none';
 }
 
-function salveazaModificarea() {
+// 2. Trimite modificările pe server când apeși „Salvează” pe site
+async function salveazaModificarea() {
+    const endpoint = document.getElementById('edit-resource-type').value; // ex: children
     const id = document.getElementById('edit-resource-id').value;
-    const noulNume = document.getElementById('edit-field-name').value;
-    const nouaData = document.getElementById('edit-field-date').value;
-
-    fetch(`api/children.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=update&id=${id}&name=${encodeURIComponent(noulNume)}&birth_date=${encodeURIComponent(nouaData)}`
-    })
-    .then(() => window.location.reload())
-    .catch(() => window.location.reload());
+    
+    const nume = document.getElementById('edit-field-name').value;
+    const data = document.getElementById('edit-field-date').value;
+    
+    // Construim pachetul de date în funcție de endpoint
+    let pachetDate = {};
+    if (endpoint === 'children') {
+        pachetDate = { name: nume, birth_date: data };
+    } else {
+        pachetDate = { title: nume, scheduled_date: data, event_date: data };
+    }
+    
+    try {
+        // Trimitem cererea PUT către fișierul tău PHP prin index.php
+        const response = await fetch(`/api/${endpoint}.php?id=${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(pachetDate)
+        });
+        
+        const rezultat = await response.json();
+        
+        if (rezultat.success) {
+            alert("Modificarea a fost salvată pe site!");
+            window.location.reload(); // Refresh la pagină ca să vezi datele noi
+        } else {
+            alert("Eroare la salvare: " + rezultat.message);
+        }
+    } catch (err) {
+        alert("A apărut o eroare de rețea.");
+    }
 }
 
-// --- 3. LOGICA ADĂUGARE COPIL NOU ---
-function deschideAdaugare() {
-    document.getElementById('add-field-name').value = '';
-    document.getElementById('add-field-date').value = '';
-    document.getElementById('modal-adaugare').style.display = 'flex';
-}
-
-// Închide modalul de adăugare
-function inchideAdaugare() {
-    document.getElementById('modal-adaugare').style.display = 'none';
-}
-
-function salveazaCopilNou() {
-    const familyId = document.getElementById('add-family-id').value;
-    const nume = document.getElementById('add-field-name').value;
-    const dataNasterii = document.getElementById('add-field-date').value;
-    const gen = document.getElementById('add-field-gender').value;
-
-    if (!nume.trim() || !dataNasterii) {
-        alert("Te rugăm să completezi numele și data nașterii!");
+// 3. Execută ștergerea direct de pe site când apeși „Șterge”
+async function stergeResursa(endpoint, id) {
+    if (!confirm("Sigur vrei să ștergi această înregistrare de pe site?")) {
         return;
     }
-
-    // Trimitem acțiunea de creare către API-ul tău nativ children.php
-    fetch(`api/children.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `action=create&family_id=${familyId}&name=${encodeURIComponent(nume)}&birth_date=${encodeURIComponent(dataNasterii)}&gender=${gen}`
-    })
-    .then(() => {
-        inchideAdaugare();
-        window.location.reload(); // Reîncărcăm pagina pentru a vedea noul card adăugat
-    })
-    .catch(() => {
-        inchideAdaugare();
-        window.location.reload();
-    });
-}
-
-// Închidere la click în exterior
-window.onclick = function(event) {
-    const modalEdit = document.getElementById('modal-editare');
-    const modalAdd = document.getElementById('modal-adaugare');
-    if (event.target === modalEdit) inchideEditare();
-    if (event.target === modalAdd) inchideAdaugare();
+    
+    try {
+        // Trimitem cererea DELETE către fișierul tău PHP prin index.php
+        const response = await fetch(`/api/${endpoint}.php?id=${id}`, {
+            method: 'DELETE'
+        });
+        
+        const rezultat = await response.json();
+        
+        if (rezultat.success) {
+            alert("Ștergerea a fost efectuată cu succes!");
+            // Eliminăm rândul din tabel instantaneu de pe ecran, fără refresh!
+            const elementSterg = document.getElementById(`item-row-${id}`);
+            if (elementSterg) elementSterg.remove();
+        } else {
+            alert("Eroare la ștergere: " + rezultat.message);
+        }
+    } catch (err) {
+        alert("Nu s-a putut efectua ștergerea.");
+    }
 }

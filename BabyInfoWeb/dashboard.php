@@ -252,7 +252,7 @@ try {
                         </p>
                         
                         <div class="card-actions">
-                            <a href="view_child.php?id=<?= $child['id'] ?>" class="btn-card btn-view">View Child</a>
+                            <a href="child-dashboard.php?id=<?= $child['id'] ?>" class="btn-card btn-view">View Child</a>
                             
                             <button onclick="deschideEditare(<?= $child['id'] ?>, '<?= urlencode(json_encode($child)) ?>')" class="btn-card btn-edit">
                                 Modifică
@@ -291,6 +291,6 @@ try {
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <script src="api/app.js"></script>
 </body>
 </html>
